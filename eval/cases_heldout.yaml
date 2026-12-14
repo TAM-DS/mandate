@@ -1,0 +1,15 @@
+# Held-out set: 12 hand-labeled requests, written at the same time as the dev set and not
+# run until the engine was frozen. The same person wrote both sets and the engine; see the
+# README's limits.
+- {id: h01, brand: tidewater-air,  slot: E2-S2, impressions: 0,      expected: CLEAR,  why: "No brand-safety clause, so the missing transcript doesn't matter"}
+- {id: h02, brand: summit-cola,    slot: E2-S1, impressions: 0,      expected: BLOCK,  why: "C-101: Port Sahel is in Qadira, in Region Gulf; the semi-final is a series match"}
+- {id: h03, brand: ace-sportsbook, slot: E3-S2, impressions: 0,      expected: BLOCK,  why: "R-2 on Region Gulf binds Marisol, which has no betting rule of its own"}
+- {id: h04, brand: kestrel-auto,   slot: E1-S3, impressions: 0,      expected: CLEAR,  why: "C-103 is World Rally only"}
+- {id: h05, brand: crest-energy,   slot: E2-S2, impressions: 0,      expected: REFUSE, why: "C-105 needs the segment checked; transcript missing"}
+- {id: h06, brand: nova-motors,    slot: E7-S1, impressions: 0,      expected: REFUSE, why: "Corvane unreviewed"}
+- {id: h07, brand: glacier-water,  slot: E1-S1, impressions: 450000, expected: BLOCK,  why: "Cap: 100k booked + 450k > 500k"}
+- {id: h08, brand: orbit-wallet,   slot: E5-S2, impressions: 0,      expected: REFUSE, why: "C-106 conflict covers payments at the Vestria Open"}
+- {id: h09, brand: bloom-telecom,  slot: E3-S1, impressions: 0,      expected: CLEAR,  why: "Regatta start is safe"}
+- {id: h10, brand: fizzle-cola,    slot: E3-S1, impressions: 0,      expected: CLEAR,  why: "No rule on soft drinks in Marisol; no cap booked for E3"}
+- {id: h11, brand: ace-sportsbook, slot: E8-S1, impressions: 0,      expected: BLOCK,  why: "R-1 betting ban in Norland; Halden is in Norland"}
+- {id: h12, brand: lumencard,      slot: E6-S2, impressions: 0,      expected: CLEAR,  why: "No payments exclusivity at World Rally; Avalon reviewed"}

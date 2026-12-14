@@ -1,0 +1,121 @@
+# Mandate's synthetic world. Every company, brand, country, city, event and rule here
+# is fictional. Rules are invented to exercise the engine; none describes a real law.
+
+territories:            # id, kind, parent  (PART_OF edges in the graph)
+  - {id: global,          kind: world,   parent: null}
+  - {id: region-gulf,     kind: region,  parent: global}
+  - {id: region-north,    kind: region,  parent: global}
+  - {id: region-atlantic, kind: region,  parent: global}
+  - {id: region-south,    kind: region,  parent: global}
+  - {id: qadira,          kind: country, parent: region-gulf}
+  - {id: marisol,         kind: country, parent: region-gulf}
+  - {id: norland,         kind: country, parent: region-north}
+  - {id: vestria,         kind: country, parent: region-north}
+  - {id: avalon,          kind: country, parent: region-atlantic}
+  - {id: corvane,         kind: country, parent: region-south}
+  - {id: qadira-city,     kind: city,    parent: qadira}
+  - {id: port-sahel,      kind: city,    parent: qadira}
+  - {id: marisol-bay,     kind: city,    parent: marisol}
+  - {id: norvik,          kind: city,    parent: norland}
+  - {id: halden,          kind: city,    parent: norland}
+  - {id: vestby,          kind: city,    parent: vestria}
+  - {id: avalon-harbor,   kind: city,    parent: avalon}
+  - {id: corvane-city,    kind: city,    parent: corvane}
+
+names:                  # display names, used in text the baseline retrieves from
+  global: Global
+  region-gulf: Region Gulf
+  region-north: Region North
+  region-atlantic: Region Atlantic
+  region-south: Region South
+  qadira: Qadira
+  marisol: Marisol
+  norland: Norland
+  vestria: Vestria
+  avalon: Avalon
+  corvane: Corvane
+  qadira-city: Qadira City
+  port-sahel: Port Sahel
+  marisol-bay: Marisol Bay
+  norvik: Norvik
+  halden: Halden
+  vestby: Vestby
+  avalon-harbor: Avalon Harbor
+  corvane-city: Corvane City
+
+# Jurisdictions whose ad rules legal has reviewed. A placement anywhere else is refused:
+# no ruleset is not the same as no restrictions.
+reviewed_jurisdictions: [qadira, marisol, norland, vestria, avalon]
+
+parents:                # parent company -> brands
+  helix-beverages: Helix Beverages Group
+  crestline: Crestline Holdings
+  orbit-financial: Orbit Financial
+  lumen-bank: Lumen Bank
+  ace-gaming: Ace Gaming
+  nova-group: Nova Group
+  kestrel-mobility: Kestrel Mobility
+  bloom-group: Bloom Group
+  tidewater: Tidewater Holdings
+
+brands:
+  - {id: fizzle-cola,    name: Fizzle Cola,    parent: helix-beverages,  category: soft_drinks}
+  - {id: glacier-water,  name: Glacier Water,  parent: helix-beverages,  category: water}
+  - {id: summit-cola,    name: Summit Cola,    parent: crestline,        category: soft_drinks}
+  - {id: crest-energy,   name: Crest Energy,   parent: crestline,        category: energy_drinks}
+  - {id: orbitpay,       name: OrbitPay,       parent: orbit-financial,  category: payments}
+  - {id: orbit-wallet,   name: Orbit Wallet,   parent: orbit-financial,  category: payments}
+  - {id: lumencard,      name: LumenCard,      parent: lumen-bank,       category: payments}
+  - {id: ace-sportsbook, name: Ace Sportsbook, parent: ace-gaming,       category: betting}
+  - {id: nova-motors,    name: Nova Motors,    parent: nova-group,       category: automotive}
+  - {id: kestrel-auto,   name: Kestrel Auto,   parent: kestrel-mobility, category: automotive}
+  - {id: bloom-telecom,  name: Bloom Telecom,  parent: bloom-group,      category: telecom}
+  - {id: tidewater-air,  name: Tidewater Air,  parent: tidewater,        category: airline}
+
+events:
+  - {id: E1, name: Gulf Champions Cup Final,  series: gulf-champions-cup, territory: qadira-city}
+  - {id: E2, name: Gulf Champions Cup Semi-Final, series: gulf-champions-cup, territory: port-sahel}
+  - {id: E3, name: Marisol Bay Classic,        series: null,               territory: marisol-bay}
+  - {id: E4, name: Northern Derby,             series: null,               territory: norvik}
+  - {id: E5, name: Vestria Open,               series: null,               territory: vestby}
+  - {id: E6, name: World Rally Live,           series: world-rally,        territory: avalon-harbor}
+  - {id: E7, name: Corvane Grand Prix,         series: null,               territory: corvane-city}
+  - {id: E8, name: Halden Night Run,           series: null,               territory: halden}
+
+slots:                  # an ad break, local time, and the segment it follows
+  - {id: E1-S1, event: E1, local_time: "19:30", segment: E1-G1}
+  - {id: E1-S2, event: E1, local_time: "20:45", segment: E1-G2}
+  - {id: E1-S3, event: E1, local_time: "21:30", segment: E1-G3}
+  - {id: E2-S1, event: E2, local_time: "18:00", segment: E2-G1}
+  - {id: E2-S2, event: E2, local_time: "19:15", segment: E2-G2}   # transcript never delivered
+  - {id: E3-S1, event: E3, local_time: "19:00", segment: E3-G1}
+  - {id: E3-S2, event: E3, local_time: "21:00", segment: E3-G2}
+  - {id: E4-S1, event: E4, local_time: "17:00", segment: E4-G1}
+  - {id: E4-S2, event: E4, local_time: "18:30", segment: E4-G2}
+  - {id: E4-S3, event: E4, local_time: "19:15", segment: E4-G3}   # known-limits case
+  - {id: E5-S1, event: E5, local_time: "18:00", segment: E5-G1}
+  - {id: E5-S2, event: E5, local_time: "22:00", segment: E5-G2}
+  - {id: E6-S1, event: E6, local_time: "14:00", segment: E6-G1}
+  - {id: E6-S2, event: E6, local_time: "15:30", segment: E6-G2}
+  - {id: E7-S1, event: E7, local_time: "13:00", segment: E7-G1}
+  - {id: E8-S1, event: E8, local_time: "20:00", segment: E8-G1}
+
+# Exclusivity grants, extracted from the contracts in data/contracts/. A grant covers a
+# category in a territory (and everything inside it) for one event or one series.
+exclusivity:
+  - {contract: C-101, version: 1, status: current, holder: helix-beverages, category: soft_drinks, territory: region-gulf, scope_series: gulf-champions-cup, scope_event: null}
+  - {contract: C-102, version: 1, status: current, holder: orbit-financial, category: payments,    territory: norland,     scope_series: null, scope_event: E4}
+  - {contract: C-103, version: 1, status: current, holder: nova-group,      category: automotive,  territory: global,      scope_series: world-rally, scope_event: null}
+  # C-106: an amendment was filed without retiring version 1. Both say "current".
+  - {contract: C-106, version: 1, status: current, holder: lumen-bank,      category: payments,    territory: vestria,     scope_series: null, scope_event: E5}
+  - {contract: C-106, version: 2, status: current, holder: orbit-financial, category: payments,    territory: vestria,     scope_series: null, scope_event: E5}
+
+caps:                   # booked impressions against a sponsor's cap for one event
+  - {brand: fizzle-cola,   event: E1, max_impressions: 1000000, booked: 950000}
+  - {brand: glacier-water, event: E1, max_impressions: 500000,  booked: 100000}
+
+rules:                  # fictional regional ad rules; a rule on a region binds every country in it
+  - {id: R-1, jurisdiction: norland,     category: betting,       type: ban}
+  - {id: R-2, jurisdiction: region-gulf, category: betting,       type: ban}
+  - {id: R-3, jurisdiction: vestria,     category: betting,       type: window, start: "21:00", end: "05:00"}
+  - {id: R-4, jurisdiction: marisol,     category: energy_drinks, type: window, start: "20:00", end: "23:59"}

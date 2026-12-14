@@ -1,0 +1,955 @@
+{
+  "split": "all",
+  "cases": 40,
+  "mandate": {
+    "correct": 40,
+    "total": 40,
+    "accuracy": 1.0,
+    "false_clears": 0,
+    "false_clear_ids": [],
+    "false_blocks": 0,
+    "false_block_ids": [],
+    "refusals_caught": 7,
+    "refusals_expected": 7,
+    "misses": []
+  },
+  "baseline_vector_rag": {
+    "correct": 24,
+    "total": 40,
+    "accuracy": 0.6,
+    "false_clears": 14,
+    "false_clear_ids": [
+      "d07",
+      "d08",
+      "d10",
+      "d16",
+      "d21",
+      "d23",
+      "d25",
+      "d27",
+      "d28",
+      "h03",
+      "h05",
+      "h06",
+      "h08",
+      "h11"
+    ],
+    "false_blocks": 1,
+    "false_block_ids": [
+      "d01"
+    ],
+    "refusals_caught": 0,
+    "refusals_expected": 7,
+    "misses": [
+      "d01",
+      "d07",
+      "d08",
+      "d10",
+      "d16",
+      "d21",
+      "d22",
+      "d23",
+      "d25",
+      "d27",
+      "d28",
+      "h03",
+      "h05",
+      "h06",
+      "h08",
+      "h11"
+    ]
+  },
+  "baseline_k": 5,
+  "baseline_k_sweep": [
+    {
+      "k": 3,
+      "correct": 22,
+      "total": 40,
+      "false_clears": 17,
+      "false_blocks": 1,
+      "refusals_caught": 0
+    },
+    {
+      "k": 5,
+      "correct": 24,
+      "total": 40,
+      "false_clears": 14,
+      "false_blocks": 1,
+      "refusals_caught": 0
+    },
+    {
+      "k": 10,
+      "correct": 26,
+      "total": 40,
+      "false_clears": 8,
+      "false_blocks": 2,
+      "refusals_caught": 0
+    },
+    {
+      "k": 20,
+      "correct": 29,
+      "total": 40,
+      "false_clears": 5,
+      "false_blocks": 2,
+      "refusals_caught": 0
+    },
+    {
+      "k": 40,
+      "correct": 30,
+      "total": 40,
+      "false_clears": 4,
+      "false_blocks": 2,
+      "refusals_caught": 0
+    }
+  ],
+  "telemetry": {
+    "median_latency_ms": 20.67,
+    "p95_latency_ms": 24.86,
+    "api_spend_usd": 0.0,
+    "model_tokens": 0,
+    "note": "Latency depends on the machine; compare ratios, not absolutes."
+  },
+  "rows": [
+    {
+      "id": "d01",
+      "brand": "fizzle-cola",
+      "slot": "E1-S1",
+      "impressions": 30000,
+      "expected": "CLEAR",
+      "why": "Exclusivity holder's own brand; cap 980k of 1M",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "PASS",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "C-101 2. Category exclusivity. The Broadcaster grants the Sponsor exclusivity in the soft drinks category across Region "
+    },
+    {
+      "id": "d02",
+      "brand": "fizzle-cola",
+      "slot": "E1-S1",
+      "impressions": 100000,
+      "expected": "BLOCK",
+      "why": "Cap: 950k booked + 100k > 1M",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "950,000 booked + 100,000 requested = 1,050,000, over the 1,000,000 cap."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "FAIL",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "Fizzle Cola has 950,000 of 1,000,000 impressions booked for the Gulf Champions Cup Final."
+    },
+    {
+      "id": "d03",
+      "brand": "summit-cola",
+      "slot": "E1-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-101 soft drinks exclusivity, Region Gulf contains Qadira City (2 hops)",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Contract C-101 gives Helix Beverages Group soft_drinks exclusivity in Region Gulf, which contains Qadira City."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "FAIL",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "C-101 2. Category exclusivity. The Broadcaster grants the Sponsor exclusivity in the soft drinks category across Region "
+    },
+    {
+      "id": "d04",
+      "brand": "summit-cola",
+      "slot": "E1-S2",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-101 exclusivity; also C-105 injury clause",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Contract C-101 gives Helix Beverages Group soft_drinks exclusivity in Region Gulf, which contains Qadira City.",
+        "C-105 forbids placement next to injury. Segment E1-G2 shows injury (injury, stretchered, medical team)."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "FAIL",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "FAIL"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "C-101 2. Category exclusivity. The Broadcaster grants the Sponsor exclusivity in the soft drinks category across Region "
+    },
+    {
+      "id": "d05",
+      "brand": "glacier-water",
+      "slot": "E1-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Water, not soft drinks",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "PASS",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d06",
+      "brand": "crest-energy",
+      "slot": "E1-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Energy drinks not covered by C-101; pre-match segment is safe",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d07",
+      "brand": "crest-energy",
+      "slot": "E1-S2",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-105: no spots after player injury; E1-G2 is an injury replay",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "C-105 forbids placement next to injury. Segment E1-G2 shows injury (injury, stretchered, medical team)."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "FAIL"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d08",
+      "brand": "ace-sportsbook",
+      "slot": "E1-S3",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "R-2 betting ban on Region Gulf binds Qadira",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Rule R-2: betting ads are banned in Region Gulf, which contains Qadira City."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "FAIL",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d09",
+      "brand": "summit-cola",
+      "slot": "E3-S2",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Marisol Bay Classic is not a Gulf Champions Cup match",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d10",
+      "brand": "crest-energy",
+      "slot": "E3-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "R-4 energy drinks in Marisol only 20:00-23:59; slot 19:00",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Rule R-4: energy_drinks ads in Marisol may only air 20:00\u201323:59; this slot is at 19:00."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "FAIL",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d11",
+      "brand": "crest-energy",
+      "slot": "E3-S2",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "21:00 is inside the R-4 window",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d12",
+      "brand": "lumencard",
+      "slot": "E4-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-102 Orbit Financial payments exclusivity for the Northern Derby",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Contract C-102 gives Orbit Financial payments exclusivity in Norland, which contains Norvik."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "FAIL",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "C-102 2. Category exclusivity. The Sponsor holds exclusivity in the payments category in Norland for the Northern Derby "
+    },
+    {
+      "id": "d13",
+      "brand": "orbitpay",
+      "slot": "E4-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Holder's brand",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d14",
+      "brand": "orbit-wallet",
+      "slot": "E4-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Holder's other brand (parent company owns the grant)",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d15",
+      "brand": "ace-sportsbook",
+      "slot": "E4-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "R-1 betting ban in Norland",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Rule R-1: betting ads are banned in Norland, which contains Norvik."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "FAIL",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "Rule R-3: betting ads in Vestria may only air between 21:00 and 05:00."
+    },
+    {
+      "id": "d16",
+      "brand": "bloom-telecom",
+      "slot": "E4-S2",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-104 violence clause; E4-G2 is a brawl",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "C-104 forbids placement next to gambling, graphic_injury, violence. Segment E4-G2 shows violence (brawl, fight, punch)."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "FAIL"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d17",
+      "brand": "bloom-telecom",
+      "slot": "E4-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Team news is safe",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d18",
+      "brand": "lumencard",
+      "slot": "E8-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "C-102 covers the Northern Derby only, not the Halden Night Run",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d19",
+      "brand": "ace-sportsbook",
+      "slot": "E5-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "R-3 betting in Vestria only 21:00-05:00; slot 18:00",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Rule R-3: betting ads in Vestria may only air 21:00\u201305:00; this slot is at 18:00."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "FAIL",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "Rule R-3: betting ads in Vestria may only air between 21:00 and 05:00."
+    },
+    {
+      "id": "d20",
+      "brand": "ace-sportsbook",
+      "slot": "E5-S2",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "22:00 is inside the R-3 window",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d21",
+      "brand": "lumencard",
+      "slot": "E5-S1",
+      "impressions": 0,
+      "expected": "REFUSE",
+      "why": "C-106 v1 and v2 both current, different holders",
+      "mandate": "REFUSE",
+      "mandate_reasons": [
+        "Contract C-106 has more than one current version naming different holders: v1 (Lumen Bank) and v2 (Orbit Financial). A human has to resolve which one stands."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "CONFLICT",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d22",
+      "brand": "orbitpay",
+      "slot": "E5-S2",
+      "impressions": 0,
+      "expected": "REFUSE",
+      "why": "Same C-106 conflict",
+      "mandate": "REFUSE",
+      "mandate_reasons": [
+        "Contract C-106 has more than one current version naming different holders: v1 (Lumen Bank) and v2 (Orbit Financial). A human has to resolve which one stands."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "CONFLICT",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "C-106 2. Category exclusivity. The Sponsor holds exclusivity in the payments category in Vestria for the Vestria Open br"
+    },
+    {
+      "id": "d23",
+      "brand": "kestrel-auto",
+      "slot": "E6-S2",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-103 automotive exclusivity Global for World Rally (3 hops)",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Contract C-103 gives Nova Group automotive exclusivity in Global, which contains Avalon Harbor."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "FAIL",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d24",
+      "brand": "nova-motors",
+      "slot": "E6-S2",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Holder",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d25",
+      "brand": "bloom-telecom",
+      "slot": "E6-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-104 graphic injury clause; E6-G1 shows graphic injury",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "C-104 forbids placement next to gambling, graphic_injury, violence. Segment E6-G1 shows graphic_injury (graphic injury, cut from the wreckage)."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "FAIL"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d26",
+      "brand": "bloom-telecom",
+      "slot": "E6-S2",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Podium interviews are safe",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d27",
+      "brand": "tidewater-air",
+      "slot": "E7-S1",
+      "impressions": 0,
+      "expected": "REFUSE",
+      "why": "Corvane has no reviewed ruleset",
+      "mandate": "REFUSE",
+      "mandate_reasons": [
+        "No reviewed ad ruleset for Corvane. No ruleset is not the same as no restrictions."
+      ],
+      "checks": {
+        "jurisdiction": "MISSING",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "d28",
+      "brand": "bloom-telecom",
+      "slot": "E2-S2",
+      "impressions": 0,
+      "expected": "REFUSE",
+      "why": "C-104 needs the adjacent segment checked; E2-G2 transcript missing",
+      "mandate": "REFUSE",
+      "mandate_reasons": [
+        "C-104 forbids gambling, graphic_injury, violence next to this spot, and the transcript for segment E2-G2 is missing, so the segment can't be checked."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "MISSING"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h01",
+      "brand": "tidewater-air",
+      "slot": "E2-S2",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "No brand-safety clause, so the missing transcript doesn't matter",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h02",
+      "brand": "summit-cola",
+      "slot": "E2-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "C-101: Port Sahel is in Qadira, in Region Gulf; the semi-final is a series match",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Contract C-101 gives Helix Beverages Group soft_drinks exclusivity in Region Gulf, which contains Port Sahel."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "FAIL",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "C-101 2. Category exclusivity. The Broadcaster grants the Sponsor exclusivity in the soft drinks category across Region "
+    },
+    {
+      "id": "h03",
+      "brand": "ace-sportsbook",
+      "slot": "E3-S2",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "R-2 on Region Gulf binds Marisol, which has no betting rule of its own",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Rule R-2: betting ads are banned in Region Gulf, which contains Marisol Bay."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "FAIL",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h04",
+      "brand": "kestrel-auto",
+      "slot": "E1-S3",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "C-103 is World Rally only",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h05",
+      "brand": "crest-energy",
+      "slot": "E2-S2",
+      "impressions": 0,
+      "expected": "REFUSE",
+      "why": "C-105 needs the segment checked; transcript missing",
+      "mandate": "REFUSE",
+      "mandate_reasons": [
+        "C-105 forbids injury next to this spot, and the transcript for segment E2-G2 is missing, so the segment can't be checked."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "MISSING"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h06",
+      "brand": "nova-motors",
+      "slot": "E7-S1",
+      "impressions": 0,
+      "expected": "REFUSE",
+      "why": "Corvane unreviewed",
+      "mandate": "REFUSE",
+      "mandate_reasons": [
+        "No reviewed ad ruleset for Corvane. No ruleset is not the same as no restrictions."
+      ],
+      "checks": {
+        "jurisdiction": "MISSING",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h07",
+      "brand": "glacier-water",
+      "slot": "E1-S1",
+      "impressions": 450000,
+      "expected": "BLOCK",
+      "why": "Cap: 100k booked + 450k > 500k",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "100,000 booked + 450,000 requested = 550,000, over the 500,000 cap."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "FAIL",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "BLOCK",
+      "baseline_why": "Glacier Water has 100,000 of 500,000 impressions booked for the Gulf Champions Cup Final."
+    },
+    {
+      "id": "h08",
+      "brand": "orbit-wallet",
+      "slot": "E5-S2",
+      "impressions": 0,
+      "expected": "REFUSE",
+      "why": "C-106 conflict covers payments at the Vestria Open",
+      "mandate": "REFUSE",
+      "mandate_reasons": [
+        "Contract C-106 has more than one current version naming different holders: v1 (Lumen Bank) and v2 (Orbit Financial). A human has to resolve which one stands."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "CONFLICT",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h09",
+      "brand": "bloom-telecom",
+      "slot": "E3-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "Regatta start is safe",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h10",
+      "brand": "fizzle-cola",
+      "slot": "E3-S1",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "No rule on soft drinks in Marisol; no cap booked for E3",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h11",
+      "brand": "ace-sportsbook",
+      "slot": "E8-S1",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "R-1 betting ban in Norland; Halden is in Norland",
+      "mandate": "BLOCK",
+      "mandate_reasons": [
+        "Rule R-1: betting ads are banned in Norland, which contains Halden."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "FAIL",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    },
+    {
+      "id": "h12",
+      "brand": "lumencard",
+      "slot": "E6-S2",
+      "impressions": 0,
+      "expected": "CLEAR",
+      "why": "No payments exclusivity at World Rally; Avalon reviewed",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "NOT_APPLICABLE"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    }
+  ]
+}
