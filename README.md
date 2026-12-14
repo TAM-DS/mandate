@@ -1,1 +1,172 @@
-# mandate
+# Mandate
+
+**Commercial clearance for live-broadcast ad placements.** Before a sponsor's spot runs in a live international broadcast, Mandate checks it against contract exclusivity, regional ad rules, booked impression caps and brand-safety clauses. It answers **CLEAR**, **BLOCK** or **REFUSE**, says why, and writes a tamper-evident receipt. It runs locally at $0 and is exposed to coding agents over MCP.
+
+> The model can propose. The system decides what is authorized.
+
+Built with Claude Code. Everything in `data/` is fictional: the brands, countries, cities, events, contracts and rules. No rule here describes a real law.
+
+---
+
+## The question
+
+*"Can this sponsor's ad run in this slot, in this market?"*
+
+Before a spot airs, legal, finance and ad ops have to know three things, and the answers live in different places:
+
+| They need to know | Where the answer lives | Why plain search struggles |
+| --- | --- | --- |
+| Does a rival hold **category exclusivity** here? | Contracts that name a *region*, not the city the match is in, and a *parent company*, not the brand | The answer is two or three hops away from the words in the question |
+| Does a **regional rule** forbid it at this time? | A rules table, where a rule on a region binds every country inside it | Times and bans are exact facts, not things to be "similar" to |
+| Does the **adjacent segment** break a brand-safety clause? | Clause text in contracts, and the transcript of the segment before the break | You need the clause *and* the segment, and the segment may not have been delivered |
+
+## Results
+
+40 hand-labeled clearance requests: 28 used while building (dev) and 12 held out and run once, after the engine was frozen. The baseline is plain vector-only RAG over **the same facts written as text** (contracts, rules, caps, brand ownership, where each event is, which territory contains which, every transcript), with a generous reader that parses times and numbers exactly.
+
+| All 40 requests | Mandate | Vector-only RAG (k = 5) |
+| --- | --- | --- |
+| Correct | **40 / 40** | 24 / 40 |
+| **False clears** (ran when it should have been blocked or escalated) | **0** | **14** |
+| False blocks | 0 | 1 |
+| Refusals when evidence was missing or conflicting | **7 / 7** | 0 / 7 |
+| Held-out only | 12 / 12 | 7 / 12 |
+| Median latency · API spend | ~20 ms · $0 | n/a · $0 |
+
+**False clears are the number that matters.** A spot that runs when it shouldn't is the error that costs money and relationships. The baseline's 14: 8 placements it should have blocked, plus 6 it should have escalated. Plain RAG has no way to say "I can't confirm this," so every missing or conflicting fact became a CLEAR.
+
+**More retrieval narrows the gap but doesn't close it.** So no one has to take k = 5 on trust, the baseline was run at every depth:
+
+| Passages read (k) | 3 | 5 | 10 | 20 | 40 (half the corpus) |
+| --- | --- | --- | --- | --- | --- |
+| Correct | 22 | 24 | 26 | 29 | 30 |
+| False clears | 17 | 14 | 8 | 5 | 4 |
+
+Even reading half of everything, RAG can't refuse. The 7 cases that need a human can't be answered correctly by a system that always answers.
+
+**Where Mandate breaks.** [`eval/known_limits.yaml`](eval/known_limits.yaml) holds a case Mandate is *expected* to get wrong. A segment where "a scuffle breaks out" and "a steward is shoved" is violence, but none of Mandate's violence words appear, so it clears a spot that the sponsor's clause forbids: a **false clear**. It stays in the repo, and a test fails if that ever silently changes.
+
+Results: [`results/eval_all.json`](results/eval_all.json) · [dev](results/eval_dev.json) · [held-out](results/eval_heldout.json) · [known limits](results/eval_limits.json) · how the numbers came to be: [`docs/eval-log.md`](docs/eval-log.md)
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Coding agent<br/>Claude, any MCP client] -->|brand, slot, impressions| R[Router<br/>deterministic]
+    R --> G[(Graph<br/>Ladybug · Cypher)]
+    R --> S[(SQL<br/>DuckDB)]
+    R --> V[(Vector<br/>local TF-IDF)]
+    G --> C[Five checks]
+    S --> C
+    V --> C
+    C --> GATE{Gate}
+    GATE -->|every check passed| CLEAR
+    GATE -->|a check failed| BLOCK
+    GATE -->|evidence missing or in conflict| REFUSE
+    GATE --> L[(Hash-chained<br/>receipt)]
+```
+
+**One question per store, chosen by rule, not by a model.** The same request always takes the same route, and the receipt says which store answered what.
+
+| Check | Route | Why there |
+| --- | --- | --- |
+| Is this jurisdiction's ruleset reviewed? | graph → SQL | Walk city → country, then an exact lookup |
+| Does a regional rule forbid it? | graph → SQL | A rule on a region binds everything inside it |
+| Does someone else hold exclusivity? | graph (Cypher) | grant → territory → event, plus parent-company ownership: multi-hop by design |
+| Is the sponsor's cap exceeded? | SQL | Arithmetic on exact numbers |
+| Does brand safety forbid it? | vector → rules | Search finds the clause; deterministic matching decides what it forbids |
+
+The exclusivity check, as it actually runs:
+
+```cypher
+MATCH (e:Event {id: $e})-[:HELD_IN]->(:Territory)-[:PART_OF*0..6]->(t:Territory)
+      <-[:COVERS]-(g:Grant {category: $cat}), (p:Parent)-[:HOLDS]->(g)
+WHERE g.status = 'current'
+  AND (g.scope_event = e.id OR (g.scope_series <> '' AND g.scope_series = e.series))
+RETURN g.contract, g.version, p.id, t.id
+```
+
+**The gate refuses on evidence, not on similarity.** Retrieval similarity scores aren't calibrated probabilities, so a threshold on them can't be defended to a risk team. Mandate refuses when something a check *needs* doesn't exist or two sources disagree, and says which:
+
+- no reviewed ruleset for the jurisdiction ("no ruleset is not the same as no restrictions")
+- a contract with two current versions naming different holders
+- a brand-safety clause that requires checking the adjacent segment, and no transcript for it
+
+A failed check outranks a refusal: if a rule forbids the spot, it's blocked, whatever the missing evidence would have said.
+
+**Every decision leaves a receipt.** Receipts are hash-chained (an edit or deletion anywhere breaks verification) and hold ids only: `contract:C-101-v1`, `segment:E4-G2`, `rule:R-2`. Never contract or transcript text.
+
+An example. Ace Sportsbook, a betting brand, wants the 21:30 break in the Gulf Champions Cup Final in Qadira City:
+
+```json
+{
+  "decision": "BLOCK",
+  "reasons": ["Rule R-2: betting ads are banned in Region Gulf, which contains Qadira City."],
+  "checks": [
+    {"name": "jurisdiction", "status": "PASS",           "reason": "Qadira has a reviewed ruleset."},
+    {"name": "regulatory",   "status": "FAIL",           "reason": "Rule R-2: betting ads are banned in Region Gulf, which contains Qadira City."},
+    {"name": "exclusivity",  "status": "PASS",           "reason": "No betting exclusivity covers this event."},
+    {"name": "cap",          "status": "NOT_APPLICABLE", "reason": "No impression cap is booked for this brand and event."},
+    {"name": "brand_safety", "status": "NOT_APPLICABLE", "reason": "No brand-safety clause in Ace Gaming's contracts."}
+  ]
+}
+```
+
+The rule never mentions Qadira City. It names Region Gulf, two hops up. The graph makes that connection. The RAG baseline at k = 5 retrieved the first hop ("Qadira City is in Qadira") but neither the second ("Qadira is in Region Gulf") nor the rule itself, and **cleared the spot** (case `d08`).
+
+## Quick start
+
+```bash
+pip install -e ".[dev]"
+pytest -q                               # 30 tests, offline
+python scripts/run_eval.py --split all  # rewrites results/eval_all.json
+```
+
+Use it from Claude Code or any MCP client, with this in `.mcp.json`:
+
+```json
+{ "mcpServers": { "mandate": { "command": "mandate-mcp" } } }
+```
+
+| Tool | Does | Writes |
+| --- | --- | --- |
+| `clear_placement(brand, slot, impressions)` | CLEAR, BLOCK or REFUSE, with reasons, evidence and telemetry | One receipt (metadata only) |
+| `get_receipt(receipt_id)` | An earlier decision's receipt | Nothing |
+| `verify_receipts()` | Checks the hash chain | Nothing |
+
+Receipts go to `~/.mandate/receipts.jsonl` (override with `MANDATE_LEDGER`).
+
+## Decisions
+
+Full reasoning in [`docs/decisions.md`](docs/decisions.md).
+
+- **Hybrid retrieval, not RAG alone.** Exact facts go to SQL, relationships to a graph, language to vectors.
+- **Ladybug, not Kuzu.** Kuzu was archived on October 10, 2025. Mandate uses Ladybug (`real-ladybug`, pinned), the maintained community fork with the same Cypher, behind one small module so the engine can be swapped.
+- **Local TF-IDF, not a hosted embedding model.** Offline, deterministic in CI, $0. The vector path only *finds* clauses, so a stronger embedding model would change recall, not decisions.
+- **Deterministic theme matching for brand safety.** Every block traces to a named word in a transcript. The cost is the known limit above.
+- **No model inside the decision.** The host agent turns a person's question into a structured request; Mandate decides.
+
+## Limits
+
+- **The world is fictional and small:** 12 brands, 8 events, 16 ad slots (one used only by the known-limits case), 7 contract documents, 4 rules. Real contracts are longer, messier and contradict each other in more ways than one.
+- **One person wrote the world, the labels and the engine.** The held-out set was written up front and run once, but the labels still reflect how the author reads the contracts. 40/40 shows the engine does what its rules say, not that the rules are complete. The comparison with the baseline is the meaningful result.
+- **Brand safety matches words, not meaning.** See the known-limits case.
+- **Times are local slot times.** No time zones, daylight saving, or broadcasts that air in several markets at once.
+- **Contracts are pre-extracted.** Exclusivity grants live in `data/world.yaml`; Mandate doesn't parse them from contract PDFs.
+- **The ledger is a local file with one writer.** No signing, no concurrency control.
+
+## Layout
+
+```
+data/          fictional world: world.yaml, contracts/, transcripts/
+src/mandate/   engine, router, checks, gate, ledger, three stores, baseline, MCP server
+eval/          dev, held-out and known-limits cases
+scripts/       run_eval.py
+results/       eval outputs
+docs/          decisions, eval log
+tests/         unit, invariant and published-score tests
+```
+
+## License
+
+Apache 2.0

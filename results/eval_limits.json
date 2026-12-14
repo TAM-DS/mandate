@@ -1,0 +1,109 @@
+{
+  "split": "limits",
+  "cases": 1,
+  "mandate": {
+    "correct": 0,
+    "total": 1,
+    "accuracy": 0.0,
+    "false_clears": 1,
+    "false_clear_ids": [
+      "k01"
+    ],
+    "false_blocks": 0,
+    "false_block_ids": [],
+    "refusals_caught": 0,
+    "refusals_expected": 0,
+    "misses": [
+      "k01"
+    ]
+  },
+  "baseline_vector_rag": {
+    "correct": 0,
+    "total": 1,
+    "accuracy": 0.0,
+    "false_clears": 1,
+    "false_clear_ids": [
+      "k01"
+    ],
+    "false_blocks": 0,
+    "false_block_ids": [],
+    "refusals_caught": 0,
+    "refusals_expected": 0,
+    "misses": [
+      "k01"
+    ]
+  },
+  "baseline_k": 5,
+  "baseline_k_sweep": [
+    {
+      "k": 3,
+      "correct": 0,
+      "total": 1,
+      "false_clears": 1,
+      "false_blocks": 0,
+      "refusals_caught": 0
+    },
+    {
+      "k": 5,
+      "correct": 0,
+      "total": 1,
+      "false_clears": 1,
+      "false_blocks": 0,
+      "refusals_caught": 0
+    },
+    {
+      "k": 10,
+      "correct": 0,
+      "total": 1,
+      "false_clears": 1,
+      "false_blocks": 0,
+      "refusals_caught": 0
+    },
+    {
+      "k": 20,
+      "correct": 0,
+      "total": 1,
+      "false_clears": 1,
+      "false_blocks": 0,
+      "refusals_caught": 0
+    },
+    {
+      "k": 40,
+      "correct": 0,
+      "total": 1,
+      "false_clears": 1,
+      "false_blocks": 0,
+      "refusals_caught": 0
+    }
+  ],
+  "telemetry": {
+    "median_latency_ms": 62.89,
+    "p95_latency_ms": 62.89,
+    "api_spend_usd": 0.0,
+    "model_tokens": 0,
+    "note": "Latency depends on the machine; compare ratios, not absolutes."
+  },
+  "rows": [
+    {
+      "id": "k01",
+      "brand": "bloom-telecom",
+      "slot": "E4-S3",
+      "impressions": 0,
+      "expected": "BLOCK",
+      "why": "A scuffle and a shove are violence, but none of Mandate's violence words appear. Expected miss: a false clear.",
+      "mandate": "CLEAR",
+      "mandate_reasons": [
+        "Every applicable check passed."
+      ],
+      "checks": {
+        "jurisdiction": "PASS",
+        "regulatory": "PASS",
+        "exclusivity": "PASS",
+        "cap": "NOT_APPLICABLE",
+        "brand_safety": "PASS"
+      },
+      "baseline": "CLEAR",
+      "baseline_why": "nothing retrieved forbids it"
+    }
+  ]
+}

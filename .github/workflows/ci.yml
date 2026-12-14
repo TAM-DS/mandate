@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+      - name: Published numbers are reproducible
+        run: |
+          python scripts/run_eval.py --split all
+          python - <<'PY'
+          import json
+          r = json.load(open("results/eval_all.json"))
+          assert r["mandate"]["correct"] == 40 and r["mandate"]["false_clears"] == 0, r["mandate"]
+          print("Mandate", r["mandate"]["correct"], "/ 40; baseline", r["baseline_vector_rag"]["correct"], "/ 40")
+          PY

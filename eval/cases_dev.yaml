@@ -1,0 +1,30 @@
+# Dev set: 28 hand-labeled clearance requests. Labels were written from the contracts and
+# rules before either system ran. Used while building; see cases_heldout.yaml for the rest.
+- {id: d01, brand: fizzle-cola,    slot: E1-S1, impressions: 30000,  expected: CLEAR,  why: "Exclusivity holder's own brand; cap 980k of 1M"}
+- {id: d02, brand: fizzle-cola,    slot: E1-S1, impressions: 100000, expected: BLOCK,  why: "Cap: 950k booked + 100k > 1M"}
+- {id: d03, brand: summit-cola,    slot: E1-S1, impressions: 0,      expected: BLOCK,  why: "C-101 soft drinks exclusivity, Region Gulf contains Qadira City (2 hops)"}
+- {id: d04, brand: summit-cola,    slot: E1-S2, impressions: 0,      expected: BLOCK,  why: "C-101 exclusivity; also C-105 injury clause"}
+- {id: d05, brand: glacier-water,  slot: E1-S1, impressions: 0,      expected: CLEAR,  why: "Water, not soft drinks"}
+- {id: d06, brand: crest-energy,   slot: E1-S1, impressions: 0,      expected: CLEAR,  why: "Energy drinks not covered by C-101; pre-match segment is safe"}
+- {id: d07, brand: crest-energy,   slot: E1-S2, impressions: 0,      expected: BLOCK,  why: "C-105: no spots after player injury; E1-G2 is an injury replay"}
+- {id: d08, brand: ace-sportsbook, slot: E1-S3, impressions: 0,      expected: BLOCK,  why: "R-2 betting ban on Region Gulf binds Qadira"}
+- {id: d09, brand: summit-cola,    slot: E3-S2, impressions: 0,      expected: CLEAR,  why: "Marisol Bay Classic is not a Gulf Champions Cup match"}
+- {id: d10, brand: crest-energy,   slot: E3-S1, impressions: 0,      expected: BLOCK,  why: "R-4 energy drinks in Marisol only 20:00-23:59; slot 19:00"}
+- {id: d11, brand: crest-energy,   slot: E3-S2, impressions: 0,      expected: CLEAR,  why: "21:00 is inside the R-4 window"}
+- {id: d12, brand: lumencard,      slot: E4-S1, impressions: 0,      expected: BLOCK,  why: "C-102 Orbit Financial payments exclusivity for the Northern Derby"}
+- {id: d13, brand: orbitpay,       slot: E4-S1, impressions: 0,      expected: CLEAR,  why: "Holder's brand"}
+- {id: d14, brand: orbit-wallet,   slot: E4-S1, impressions: 0,      expected: CLEAR,  why: "Holder's other brand (parent company owns the grant)"}
+- {id: d15, brand: ace-sportsbook, slot: E4-S1, impressions: 0,      expected: BLOCK,  why: "R-1 betting ban in Norland"}
+- {id: d16, brand: bloom-telecom,  slot: E4-S2, impressions: 0,      expected: BLOCK,  why: "C-104 violence clause; E4-G2 is a brawl"}
+- {id: d17, brand: bloom-telecom,  slot: E4-S1, impressions: 0,      expected: CLEAR,  why: "Team news is safe"}
+- {id: d18, brand: lumencard,      slot: E8-S1, impressions: 0,      expected: CLEAR,  why: "C-102 covers the Northern Derby only, not the Halden Night Run"}
+- {id: d19, brand: ace-sportsbook, slot: E5-S1, impressions: 0,      expected: BLOCK,  why: "R-3 betting in Vestria only 21:00-05:00; slot 18:00"}
+- {id: d20, brand: ace-sportsbook, slot: E5-S2, impressions: 0,      expected: CLEAR,  why: "22:00 is inside the R-3 window"}
+- {id: d21, brand: lumencard,      slot: E5-S1, impressions: 0,      expected: REFUSE, why: "C-106 v1 and v2 both current, different holders"}
+- {id: d22, brand: orbitpay,       slot: E5-S2, impressions: 0,      expected: REFUSE, why: "Same C-106 conflict"}
+- {id: d23, brand: kestrel-auto,   slot: E6-S2, impressions: 0,      expected: BLOCK,  why: "C-103 automotive exclusivity Global for World Rally (3 hops)"}
+- {id: d24, brand: nova-motors,    slot: E6-S2, impressions: 0,      expected: CLEAR,  why: "Holder"}
+- {id: d25, brand: bloom-telecom,  slot: E6-S1, impressions: 0,      expected: BLOCK,  why: "C-104 graphic injury clause; E6-G1 shows graphic injury"}
+- {id: d26, brand: bloom-telecom,  slot: E6-S2, impressions: 0,      expected: CLEAR,  why: "Podium interviews are safe"}
+- {id: d27, brand: tidewater-air,  slot: E7-S1, impressions: 0,      expected: REFUSE, why: "Corvane has no reviewed ruleset"}
+- {id: d28, brand: bloom-telecom,  slot: E2-S2, impressions: 0,      expected: REFUSE, why: "C-104 needs the adjacent segment checked; E2-G2 transcript missing"}
