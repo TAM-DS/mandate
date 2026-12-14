@@ -4,8 +4,10 @@
     python scripts/run_eval.py --split heldout
     python scripts/run_eval.py --split all
 
-Writes results/eval_<split>.json. The number that matters most is false clears: a spot
-cleared that should have been blocked or escalated is the error that costs money.
+Writes results/eval_<split>.json, which reproduces exactly on any machine, and
+results/timing_<split>.json, which doesn't and isn't committed. The number that matters
+most is false clears: a spot cleared that should have been blocked or escalated is the
+error that costs money.
 """
 
 from __future__ import annotations
@@ -106,17 +108,23 @@ def main() -> int:
         "baseline_k": baseline.k,
         "baseline_k_sweep": sweep,
         "telemetry": {
-            "median_latency_ms": round(statistics.median(latencies), 2),
-            "p95_latency_ms": round(sorted(latencies)[int(0.95 * (len(latencies) - 1))], 2),
             "api_spend_usd": 0.0,
             "model_tokens": 0,
-            "note": "Latency depends on the machine; compare ratios, not absolutes.",
+            "note": "Latency depends on the machine, so it is written to results/timing_<split>.json "
+            "(not committed). This file holds only results that should reproduce exactly.",
         },
         "rows": rows,
     }
     out = ROOT / "results" / f"eval_{args.split}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
+    timing = {
+        "split": args.split,
+        "median_latency_ms": round(statistics.median(latencies), 2),
+        "p95_latency_ms": round(sorted(latencies)[int(0.95 * (len(latencies) - 1))], 2),
+        "machine_dependent": True,
+    }
+    (ROOT / "results" / f"timing_{args.split}.json").write_text(json.dumps(timing, indent=2) + "\n")
 
     for name in ("mandate", "baseline_vector_rag"):
         s = report[name]
@@ -130,8 +138,10 @@ def main() -> int:
             f"  baseline k={row['k']:>2}: {row['correct']}/{row['total']}  "
             f"false clears {row['false_clears']}  false blocks {row['false_blocks']}"
         )
-    t = report["telemetry"]
-    print(f"latency median {t['median_latency_ms']} ms, p95 {t['p95_latency_ms']} ms, $0")
+    print(
+        f"latency median {timing['median_latency_ms']} ms, p95 {timing['p95_latency_ms']} ms, $0 "
+        "(this machine; not committed)"
+    )
     print(f"wrote {out.relative_to(ROOT)}")
     return 0
 

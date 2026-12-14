@@ -27,3 +27,13 @@ Final, all 40: Mandate 40/40, 0 false clears, 7/7 refusals. Baseline (k = 5) 24/
 **What the perfect score does and doesn't mean.** One person wrote the world, the labels
 and the engine, so 40/40 shows the engine applies its rules as designed. The finding that
 should transfer is the gap: plain retrieval misses multi-hop facts and can't refuse.
+
+## December 14, 2026: timing moved out of the results files
+
+Re-running the eval on a second machine (an Apple Silicon laptop) reproduced every score
+and every decision exactly, but `git status` showed the results files as changed: they
+also held latency, which depends on the machine (4.5 ms median there, about 20 ms on the
+build machine). Latency now goes to `results/timing_<split>.json`, which is not committed,
+so `results/eval_<split>.json` holds only what should reproduce exactly, and a clean
+`git status` after a run is itself the reproducibility check. No score changed.
+
