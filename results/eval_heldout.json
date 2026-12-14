@@ -81,11 +81,9 @@
     }
   ],
   "telemetry": {
-    "median_latency_ms": 22.87,
-    "p95_latency_ms": 24.41,
     "api_spend_usd": 0.0,
     "model_tokens": 0,
-    "note": "Latency depends on the machine; compare ratios, not absolutes."
+    "note": "Latency depends on the machine, so it is written to results/timing_<split>.json (not committed). This file holds only results that should reproduce exactly."
   },
   "rows": [
     {

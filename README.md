@@ -31,7 +31,7 @@ Before a spot airs, legal, finance and ad ops have to know three things, and the
 | False blocks | 0 | 1 |
 | Refusals when evidence was missing or conflicting | **7 / 7** | 0 / 7 |
 | Held-out only | 12 / 12 | 7 / 12 |
-| Median latency · API spend | ~20 ms · $0 | n/a · $0 |
+| Median decision time · API spend | about 5–20 ms, depending on the machine · $0 | n/a · $0 |
 
 **False clears are the number that matters.** A spot that runs when it shouldn't is the error that costs money and relationships. The baseline's 14: 8 placements it should have blocked, plus 6 it should have escalated. Plain RAG has no way to say "I can't confirm this," so every missing or conflicting fact became a CLEAR.
 
@@ -120,6 +120,7 @@ The rule never mentions Qadira City. It names Region Gulf, two hops up. The grap
 pip install -e ".[dev]"
 pytest -q                               # 30 tests, offline
 python scripts/run_eval.py --split all  # rewrites results/eval_all.json
+git status                              # clean: the scores reproduced exactly
 ```
 
 Use it from Claude Code or any MCP client, with this in `.mcp.json`:

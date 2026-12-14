@@ -23,7 +23,9 @@ behaviour.
 ## Evaluation rules
 
 - Labels are written before a run and never changed after one. Misses stay in the score.
-- `results/*.json` is written only by `scripts/run_eval.py`.
+- `results/*.json` is written only by `scripts/run_eval.py`. Committed results hold only
+  values that reproduce exactly; machine-dependent timing goes to `results/timing_*.json`
+  (gitignored). After a run, `git status` should be clean.
 - Any change to cases, the world or the baseline is logged in `docs/eval-log.md` with its
   reason, and the README numbers are updated to match `results/eval_all.json`.
 - `eval/known_limits.yaml` holds expected failures. Don't delete one to improve a score.
