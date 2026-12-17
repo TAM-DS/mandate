@@ -24,6 +24,8 @@ def test_published_scores():
     assert r["baseline_vector_rag"]["refusals_caught"] == 0
 
 
-def test_known_limit_is_still_a_miss():
-    # Documented in the README. If this starts passing, update the limits section.
-    assert run("limits")["mandate"]["misses"] == ["k01"]
+def test_historical_false_clear_is_blocked():
+    report = run("limits")
+    case = next(row for row in report["rows"] if row["id"] == "k01")
+    assert case["expected"] == case["mandate"] == "BLOCK"
+    assert case["checks"]["brand_safety"] == "FAIL"

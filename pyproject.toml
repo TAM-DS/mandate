@@ -1,11 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mandate"
-version = "0.1.0"
+version = "0.1.1"
 description = "Commercial clearance for live-broadcast ad placements: hybrid SQL, graph and vector retrieval behind an evidence-based refusal gate, exposed over MCP."
+keywords = ["adtech", "mcp", "duckdb", "hybrid-retrieval", "brand-safety"]
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
@@ -15,7 +16,12 @@ dependencies = [
   "scikit-learn>=1.4",
   "pyyaml>=6",
   "mcp>=2.3,<3",
+  "pydantic>=2,<3",
 ]
+
+[project.urls]
+Repository = "https://github.com/TAM-DS/mandate"
+Documentation = "https://github.com/TAM-DS/mandate/blob/main/README.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
@@ -23,8 +29,13 @@ dev = ["pytest>=8", "ruff>=0.6"]
 [project.scripts]
 mandate-mcp = "mandate.server:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+include-package-data = false
+packages = ["mandate", "mandate.data"]
+package-dir = {mandate = "src/mandate", "mandate.data" = "data"}
+
+[tool.setuptools.package-data]
+"mandate.data" = ["world.yaml", "contracts/*.md", "transcripts/*.txt"]
 
 [tool.ruff]
 line-length = 110

@@ -1,10 +1,14 @@
 # Mandate
 
-**Commercial clearance for live-broadcast ad placements.** Before a sponsor's spot runs in a live international broadcast, Mandate checks it against contract exclusivity, regional ad rules, booked impression caps and brand-safety clauses. It answers **CLEAR**, **BLOCK** or **REFUSE**, says why, and writes a tamper-evident receipt. It runs locally at $0 and is exposed to coding agents over MCP.
+**Can this ad run in the next live break?** Fizzle Cola has booked 950,000 of its one million impressions. A request for 50,000 can clear. One more impression blocks the spot. If a required transcript is missing, ad ops needs a decision they can escalate.
+
+Mandate checks live broadcast ads against contracts, regional rules, sponsor caps and brand-safety clauses. It combines DuckDB, a Ladybug graph and local TF-IDF search. Five deterministic checks produce **CLEAR**, **BLOCK** or **REFUSE**, with reasons and an auditable receipt. Three MCP tools run locally with no model or API calls.
 
 > The model can propose. The system decides what is authorized.
 
-Built with Claude Code. Everything in `data/` is fictional: the brands, countries, cities, events, contracts and rules. No rule here describes a real law.
+[Run the demo](#quick-start) · [See the evidence](#results) · [Review failure handling](#build-for-the-1) · [CI results](https://github.com/TAM-DS/mandate/actions/workflows/ci.yml)
+
+Built with Claude Code. All brands, places, events, contracts and rules are fictional. This reference implementation does not provide legal advice or describe a broadcaster's internal systems.
 
 ---
 
@@ -22,7 +26,7 @@ Before a spot airs, legal, finance and ad ops have to know three things, and the
 
 ## Results
 
-40 hand-labeled clearance requests: 28 used while building (dev) and 12 held out and run once, after the engine was frozen. The baseline is plain vector-only RAG over **the same facts written as text** (contracts, rules, caps, brand ownership, where each event is, which territory contains which, every transcript), with a generous reader that parses times and numbers exactly.
+The original evaluation used 40 hand-labeled requests. The first 28 informed development. The remaining 12 were held back until the engine was frozen. CI now replays all 40 as regression tests. The baseline is plain vector-only RAG over **the same facts written as text** (contracts, rules, caps, brand ownership, where each event is, which territory contains which, every transcript), with a generous reader that parses times and numbers exactly.
 
 | All 40 requests | Mandate | Vector-only RAG (k = 5) |
 | --- | --- | --- |
@@ -44,7 +48,9 @@ Before a spot airs, legal, finance and ad ops have to know three things, and the
 
 Even reading half of everything, RAG can't refuse. The 7 cases that need a human can't be answered correctly by a system that always answers.
 
-**Where Mandate breaks.** [`eval/known_limits.yaml`](eval/known_limits.yaml) holds a case Mandate is *expected* to get wrong. A segment where "a scuffle breaks out" and "a steward is shoved" is violence, but none of Mandate's violence words appear, so it clears a spot that the sponsor's clause forbids: a **false clear**. It stays in the repo, and a test fails if that ever silently changes.
+**A false clear we caught after scoring.** In [case k01](eval/known_limits.yaml), a scuffle breaks out and a steward is shoved. The original matcher missed both words and cleared the spot despite [Bloom’s contract](data/contracts/C-104.md). Mandate now identifies both actions and blocks the spot. The [regression result](results/eval_limits.json) stays separate from the 40. Both systems use the revised vocabulary. At k = 5 the baseline still misses the case.
+
+The vocabulary remains finite. For example, “a player strikes a steward” can still escape the matcher. Unfamiliar wording needs human review before real-world use.
 
 Results: [`results/eval_all.json`](results/eval_all.json) · [dev](results/eval_dev.json) · [held-out](results/eval_heldout.json) · [known limits](results/eval_limits.json) · how the numbers came to be: [`docs/eval-log.md`](docs/eval-log.md)
 
@@ -94,7 +100,7 @@ RETURN g.contract, g.version, p.id, t.id
 
 A failed check outranks a refusal: if a rule forbids the spot, it's blocked, whatever the missing evidence would have said.
 
-**Every decision leaves a receipt.** Receipts are hash-chained (an edit or deletion anywhere breaks verification) and hold ids only: `contract:C-101-v1`, `segment:E4-G2`, `rule:R-2`. Never contract or transcript text.
+**Every MCP decision leaves a receipt.** Receipts record the request, decision, check statuses, timing and evidence references such as `contract:C-101-v1` and `segment:E4-G2`. Source contracts and transcripts stay out of the ledger. Each entry links to the previous hash. A separate checkpoint records the expected count and final hash.
 
 An example. Ace Sportsbook, a betting brand, wants the 21:30 break in the Gulf Champions Cup Final in Qadira City:
 
@@ -116,26 +122,54 @@ The rule never mentions Qadira City. It names Region Gulf, two hops up. The grap
 
 ## Quick start
 
+With Python 3.11 or 3.12, run these commands from a clone on macOS or Linux.
+
 ```bash
-pip install -e ".[dev]"
-pytest -q                               # 30 tests, offline
-python scripts/run_eval.py --split all  # rewrites results/eval_all.json
-git status                              # clean: the scores reproduced exactly
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python scripts/smoke_mcp.py
 ```
 
-Use it from Claude Code or any MCP client, with this in `.mcp.json`:
+The installed package includes the fictional world, seven contracts and 15 transcripts. The smoke test launches `mandate-mcp` over stdio in a temporary directory. It checks the cap boundary, a missing transcript, the historical false clear and a damaged receipt log. It leaves your own ledger untouched.
+
+For development and evaluation, use the same environment.
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q
+python scripts/run_eval.py --split all
+python scripts/run_eval.py --split limits
+git diff --exit-code -- 'results/eval_*.json'
+```
+
+To use it from an MCP client, add the following configuration to `.mcp.json`. If the client runs outside the activated environment, replace `mandate-mcp` with the absolute path printed by `command -v mandate-mcp`.
 
 ```json
 { "mcpServers": { "mandate": { "command": "mandate-mcp" } } }
 ```
 
-| Tool | Does | Writes |
+| Tool | Result | Writes |
 | --- | --- | --- |
-| `clear_placement(brand, slot, impressions)` | CLEAR, BLOCK or REFUSE, with reasons, evidence and telemetry | One receipt (metadata only) |
-| `get_receipt(receipt_id)` | An earlier decision's receipt | Nothing |
-| `verify_receipts()` | Checks the hash chain | Nothing |
+| `clear_placement(brand, slot, impressions)` | CLEAR, BLOCK or REFUSE with evidence and reasons | One receipt and its checkpoint |
+| `get_receipt(receipt_id)` | A verified receipt | Nothing |
+| `verify_receipts()` | Chain and checkpoint status, including the first detected problem | Nothing |
 
-Receipts go to `~/.mandate/receipts.jsonl` (override with `MANDATE_LEDGER`).
+## Build for the 1%
+
+Run `clear_placement` with the inputs below. Each request reads the same booking snapshot. A clearance does **not** reserve inventory. Omitted impressions default to zero for a policy check.
+
+| Input or exception | Expected outcome | Why |
+| --- | --- | --- |
+| `fizzle-cola`, `E1-S1`, `50000` | CLEAR | Exactly 1,000,000 impressions |
+| Same brand and slot, `50001` | BLOCK | One impression over the cap |
+| Negative, fractional, boolean or text volume | Input error, no receipt | Invalid requests never reach the checks |
+| `bloom-telecom`, `E2-S2`, `0` | REFUSE | A required transcript is missing |
+| `lumencard`, `E5-S1`, `0` | REFUSE | Two current contract versions name different holders |
+| `bloom-telecom`, `E4-S3`, `0` | BLOCK | The scuffle and shove violate clause C-104 |
+| Delete the newest receipt | Verification fails | The checkpoint remembers the missing tail. Lookups and new clearances stop until recovery. |
+
+Receipts default to `~/.mandate/receipts.jsonl`. Set `MANDATE_LEDGER` for a different path. Back up the ledger and its adjacent `.checkpoint.json` file together. **Upgrading from 0.1.0 with existing receipts?** Read the [recovery guide](docs/decisions.md#receipt-recovery) before restarting.
 
 ## Decisions
 
@@ -150,11 +184,11 @@ Full reasoning in [`docs/decisions.md`](docs/decisions.md).
 ## Limits
 
 - **The world is fictional and small:** 12 brands, 8 events, 16 ad slots (one used only by the known-limits case), 7 contract documents, 4 rules. Real contracts are longer, messier and contradict each other in more ways than one.
-- **One person wrote the world, the labels and the engine.** The held-out set was written up front and run once, but the labels still reflect how the author reads the contracts. 40/40 shows the engine does what its rules say, not that the rules are complete. The comparison with the baseline is the meaningful result.
+- **One person wrote the world, the labels and the engine.** The held-out set was written up front and the labels reflect how the author reads the contracts. 40/40 shows the engine does what its rules say, not that the rules are complete. The comparison with the baseline is the meaningful result.
 - **Brand safety matches words, not meaning.** See the known-limits case.
 - **Times are local slot times.** No time zones, daylight saving, or broadcasts that air in several markets at once.
 - **Contracts are pre-extracted.** Exclusivity grants live in `data/world.yaml`; Mandate doesn't parse them from contract PDFs.
-- **The ledger is a local file with one writer.** No signing, no concurrency control.
+- **Run one server process per ledger.** In-process calls are serialized. Anyone able to replace or remove both the ledger and its checkpoint can defeat verification. Keep an independent backup for recovery.
 
 ## Layout
 
@@ -162,7 +196,7 @@ Full reasoning in [`docs/decisions.md`](docs/decisions.md).
 data/          fictional world: world.yaml, contracts/, transcripts/
 src/mandate/   engine, router, checks, gate, ledger, three stores, baseline, MCP server
 eval/          dev, held-out and known-limits cases
-scripts/       run_eval.py
+scripts/       run_eval.py, smoke_mcp.py
 results/       eval outputs
 docs/          decisions, eval log
 tests/         unit, invariant and published-score tests

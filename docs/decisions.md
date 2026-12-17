@@ -50,10 +50,41 @@ recall on messier contracts without changing how decisions are made.
 
 Clauses and transcripts are matched against short, reviewable word lists (`themes.py`), so
 every brand-safety block points to the words that caused it. The cost is recall: meaning
-expressed in other words is missed. That miss is kept in the repo as a known-limits case.
+expressed in other words is missed. The original miss stays in the repo as regression case `k01`. The matcher now recognizes forms of scuffle and shove. Other paraphrases can still slip through.
 
 ## 8. Receipts hold ids, never text
 
 The ledger records what was decided, from which evidence, by reference
 (`contract:C-101-v1`, `segment:E4-G2`). Contract and transcript text stays in the source
-systems. Each line carries the hash of the previous line, so tampering breaks verification.
+systems. Each line carries the hash of the previous line. A valid prefix can still have
+a valid hash chain after the last entry disappears. A separate checkpoint stores the
+expected count and final hash. Verification checks both before returning a receipt
+or appending a decision. A single process serializes access across MCP calls.
+
+## Receipt recovery
+
+Mandate writes and syncs one JSON line, then atomically replaces the checkpoint.
+An interruption in between can leave two individually readable files that disagree.
+Treat a failed verification as a stop signal. No new clearance is issued.
+
+1. Stop the server and preserve both files. Check `MANDATE_LEDGER` and the account
+   running the server. Two missing files look like a fresh ledger.
+2. Restore a matching pair from a trusted backup and reconcile any outstanding
+   decisions with ad ops. Never replace a checkpoint merely to make verification pass.
+3. For a pre-0.1.1 ledger or a missing checkpoint, use a previously recorded count
+   and final hash from an independent, trusted source. The example below reads those
+   values from environment variables. It validates the entire chain, leaves the JSONL
+   unchanged and refuses to overwrite an existing checkpoint.
+
+```python
+import os
+from mandate.ledger import Ledger
+
+ledger = Ledger()
+ledger.restore_checkpoint(int(os.environ["TRUSTED_COUNT"]), os.environ["TRUSTED_HEAD"])
+print(ledger.verify())
+```
+
+If you have no independent record, keep the old files for investigation and point
+`MANDATE_LEDGER` to a fresh path for a separate demo. The checkpoint is unsigned.
+It cannot detect a coordinated rewrite or rollback of both files.

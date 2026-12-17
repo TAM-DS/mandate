@@ -2,20 +2,16 @@
   "split": "limits",
   "cases": 1,
   "mandate": {
-    "correct": 0,
+    "correct": 1,
     "total": 1,
-    "accuracy": 0.0,
-    "false_clears": 1,
-    "false_clear_ids": [
-      "k01"
-    ],
+    "accuracy": 1.0,
+    "false_clears": 0,
+    "false_clear_ids": [],
     "false_blocks": 0,
     "false_block_ids": [],
     "refusals_caught": 0,
     "refusals_expected": 0,
-    "misses": [
-      "k01"
-    ]
+    "misses": []
   },
   "baseline_vector_rag": {
     "correct": 0,
@@ -61,17 +57,17 @@
     },
     {
       "k": 20,
-      "correct": 0,
+      "correct": 1,
       "total": 1,
-      "false_clears": 1,
+      "false_clears": 0,
       "false_blocks": 0,
       "refusals_caught": 0
     },
     {
       "k": 40,
-      "correct": 0,
+      "correct": 1,
       "total": 1,
-      "false_clears": 1,
+      "false_clears": 0,
       "false_blocks": 0,
       "refusals_caught": 0
     }
@@ -88,17 +84,17 @@
       "slot": "E4-S3",
       "impressions": 0,
       "expected": "BLOCK",
-      "why": "A scuffle and a shove are violence, but none of Mandate's violence words appear. Expected miss: a false clear.",
-      "mandate": "CLEAR",
+      "why": "A scuffle and a shove are violence under C-104. The original word list missed both and cleared this spot.",
+      "mandate": "BLOCK",
       "mandate_reasons": [
-        "Every applicable check passed."
+        "C-104 forbids placement next to gambling, graphic_injury, violence. Segment E4-G3 shows violence (scuffle, shoved)."
       ],
       "checks": {
         "jurisdiction": "PASS",
         "regulatory": "PASS",
         "exclusivity": "PASS",
         "cap": "NOT_APPLICABLE",
-        "brand_safety": "PASS"
+        "brand_safety": "FAIL"
       },
       "baseline": "CLEAR",
       "baseline_why": "nothing retrieved forbids it"
