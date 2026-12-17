@@ -37,3 +37,16 @@ build machine). Latency now goes to `results/timing_<split>.json`, which is not 
 so `results/eval_<split>.json` holds only what should reproduce exactly, and a clean
 `git status` after a run is itself the reproducibility check. No score changed.
 
+
+## December 17, 2026
+
+The original case `k01` exposed a false clear for the Bloom Group violence clause.
+The shared transcript matcher now recognizes forms of “scuffle” and “shove” as
+whole words. The case ID, input, transcript and expected BLOCK are unchanged.
+Its explanation now describes the historical miss. It remains separate from the
+40 scored requests because it informed the change. The test now checks that the
+brand-safety check blocks it.
+
+Mandate blocks `k01`. The vector baseline still clears it at k = 3, 5 and 10,
+and now blocks it at k = 20 and 40. The dev, held-out and combined result files
+reproduce byte for byte. These reruns are regression checks on existing labels.

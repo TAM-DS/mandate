@@ -67,6 +67,8 @@ class Mandate:
         )
 
     def clear(self, brand: str, slot: str, impressions: int = 0, record: bool = True) -> dict:
+        if isinstance(impressions, bool) or not isinstance(impressions, int) or impressions < 0:
+            raise ValueError("impressions must be a non-negative integer")
         t0 = time.perf_counter()
         request = {"brand": brand, "slot": slot, "impressions": impressions}
         ctx = self._context(brand, slot, impressions)

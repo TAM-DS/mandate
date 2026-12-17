@@ -39,7 +39,7 @@ class VectorPath:
         self.world = world
         self.chunks: list[Chunk] = []
         for path in world.contract_paths():
-            body = path.read_text()
+            body = path.read_text(encoding="utf-8")
             header = body.splitlines()[0]
             contract = re.match(r"# (C-\d+)", header).group(1)
             party = _party(header, world)

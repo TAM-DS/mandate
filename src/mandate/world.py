@@ -8,7 +8,9 @@ from pathlib import Path
 
 import yaml
 
-DATA = Path(__file__).resolve().parents[2] / "data"
+from . import data
+
+DATA = Path(data.__file__).resolve().parent
 
 
 @dataclass(frozen=True)
@@ -18,7 +20,7 @@ class World:
 
     @classmethod
     def load(cls, root: Path = DATA) -> World:
-        return cls(yaml.safe_load((root / "world.yaml").read_text()), root)
+        return cls(yaml.safe_load((root / "world.yaml").read_text(encoding="utf-8")), root)
 
     @cached_property
     def brands(self) -> dict[str, dict]:
@@ -44,4 +46,4 @@ class World:
 
     def transcript(self, segment: str) -> str | None:
         p = self.root / "transcripts" / f"{segment}.txt"
-        return p.read_text().strip() if p.exists() else None
+        return p.read_text(encoding="utf-8").strip() if p.exists() else None

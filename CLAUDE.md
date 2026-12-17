@@ -15,7 +15,7 @@ behaviour.
 - A FAIL outranks MISSING or CONFLICT.
 - No network access in `src/`. No model calls inside a decision. $0 per decision.
 - Exactly three MCP tools (`server.TOOL_NAMES`). Only `clear_placement` writes, and only
-  a receipt.
+  a receipt and its integrity checkpoint.
 - Receipts hold ids and statuses, never contract or transcript text.
 - All graph access stays in `graph_path.py` (Ladybug, pinned; Kuzu is archived).
 - Everything in `data/` is fictional. Never add a rule that describes a real law.
@@ -28,7 +28,7 @@ behaviour.
   (gitignored). After a run, `git status` should be clean.
 - Any change to cases, the world or the baseline is logged in `docs/eval-log.md` with its
   reason, and the README numbers are updated to match `results/eval_all.json`.
-- `eval/known_limits.yaml` holds expected failures. Don't delete one to improve a score.
+- `eval/known_limits.yaml` retains historical failures. Keep their labels and log any fixes.
 
 ## Commands
 

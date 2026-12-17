@@ -5,23 +5,34 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - run: pip install -e ".[dev]"
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
-      - run: pytest -q
-      - name: Published numbers are reproducible
+      - run: python -m pytest -q
+      - name: Reproduce the published decisions and the separate regression case
         run: |
-          python scripts/run_eval.py --split all
-          python - <<'PY'
-          import json
-          r = json.load(open("results/eval_all.json"))
-          assert r["mandate"]["correct"] == 40 and r["mandate"]["false_clears"] == 0, r["mandate"]
-          print("Mandate", r["mandate"]["correct"], "/ 40; baseline", r["baseline_vector_rag"]["correct"], "/ 40")
-          PY
+          for split in dev heldout all limits; do
+            python scripts/run_eval.py --split "$split"
+          done
+          git diff --exit-code -- 'results/eval_*.json'
+      - name: Test the installed wheel over MCP outside the checkout
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/wheels"
+          python -m venv "$RUNNER_TEMP/mandate-venv"
+          source "$RUNNER_TEMP/mandate-venv/bin/activate"
+          cd "$RUNNER_TEMP"
+          python -m pip install wheels/mandate-*.whl
+          python -I "$GITHUB_WORKSPACE/scripts/smoke_mcp.py"

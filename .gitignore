@@ -4,3 +4,5 @@ __pycache__/
 .ruff_cache/
 .venv/
 results/timing_*.json
+build/
+dist/

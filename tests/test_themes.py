@@ -14,3 +14,9 @@ def test_signals_name_the_words_matched():
         "brawl",
         "punch",
     ]
+
+
+def test_scuffles_and_shoves_are_matched_as_words():
+    assert transcript_signals("Scuffles. A fan was shoved.")["violence"] == ["scuffles", "shoved"]
+    assert transcript_signals("Shoving and scuffling")["violence"] == ["shoving", "scuffling"]
+    assert "violence" not in transcript_signals("The crew shovels snow and shuffles the cones.")

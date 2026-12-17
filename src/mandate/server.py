@@ -8,14 +8,19 @@ the system decides what is authorized.
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Any
+from threading import Lock
+from typing import Annotated, Any
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from .engine import Mandate
-from .ledger import Ledger
+from .ledger import Ledger, LedgerIntegrityError
 
+# MCP dispatches synchronous tools to worker threads. The engine shares its DB connections.
+_CLEAR_LOCK = Lock()
 TOOL_NAMES = ("clear_placement", "get_receipt", "verify_receipts")
 
 mcp = MCPServer(
@@ -39,13 +44,23 @@ def _engine() -> Mandate:
     description=(
         "Decide whether a brand's ad may run in a broadcast slot. Returns CLEAR, BLOCK or "
         "REFUSE, the reasons, each check with its evidence, and telemetry. Writes a receipt "
-        "(metadata only) to the local ledger. impressions is the number requested, used "
-        "against the sponsor's booked cap."
+        "(metadata only) to the local ledger. Supply a non-negative integer for impressions. "
+        "The check uses the booked snapshot and never reserves inventory."
     ),
     annotations=ToolAnnotations(read_only_hint=False, open_world_hint=False),
 )
-def clear_placement(brand: str, slot: str, impressions: int = 0) -> dict[str, Any]:
-    return _engine().clear(brand, slot, impressions)
+def clear_placement(
+    brand: str, slot: str, impressions: Annotated[int, Field(strict=True, ge=0)] = 0
+) -> dict[str, Any]:
+    with _CLEAR_LOCK:
+        try:
+            return _engine().clear(brand, slot, impressions)
+        except LedgerIntegrityError as exc:
+            raise ToolError(f"{exc} No clearance issued. Run verify_receipts and review the ledger.") from exc
+        except OSError as exc:
+            raise ToolError(
+                "No clearance issued. Check storage and run verify_receipts before retrying."
+            ) from exc
 
 
 @mcp.tool(
@@ -53,11 +68,14 @@ def clear_placement(brand: str, slot: str, impressions: int = 0) -> dict[str, An
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
 )
 def get_receipt(receipt_id: str) -> dict[str, Any]:
-    return Ledger().get(receipt_id) or {"error": f"No receipt {receipt_id}."}
+    try:
+        return Ledger().get(receipt_id) or {"error": f"No receipt {receipt_id}."}
+    except LedgerIntegrityError as exc:
+        raise ToolError(f"{exc} Run verify_receipts and review the ledger.") from exc
 
 
 @mcp.tool(
-    description="Verify the receipt ledger's hash chain. Writes nothing.",
+    description="Verify the receipt chain and its saved count and final hash. Writes nothing.",
     annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
 )
 def verify_receipts() -> dict[str, Any]:

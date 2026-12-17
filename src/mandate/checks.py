@@ -217,7 +217,7 @@ def brand_safety(ctx: Context, vec: VectorPath, world: World) -> Check:
         )
     segment = ctx.slot["segment"]
     text = vec.transcript(segment)
-    if text is None:
+    if not text or not text.strip():
         return Check(
             "brand_safety",
             paths,

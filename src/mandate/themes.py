@@ -26,6 +26,10 @@ TRANSCRIPT_SIGNALS = {
 }
 
 
+# Match these as whole words so terms like "shovel" cannot trigger a block.
+PHYSICAL_CONTACT = {"scuffle", "scuffles", "scuffled", "scuffling", "shove", "shoves", "shoved", "shoving"}
+
+
 def clause_themes(text: str) -> set[str]:
     t = text.lower()
     found: set[str] = set()
@@ -43,4 +47,7 @@ def transcript_signals(text: str) -> dict[str, list[str]]:
         matched = [w for w in words if re.search(r"\b" + re.escape(w), t)]
         if matched:
             hits[theme] = matched
+    for word in dict.fromkeys(re.findall(r"\b\w+\b", t)):
+        if word in PHYSICAL_CONTACT:
+            hits.setdefault("violence", []).append(word)
     return hits

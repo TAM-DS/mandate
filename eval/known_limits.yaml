@@ -1,3 +1,2 @@
-# Known limits: cases Mandate is expected to get wrong, kept on purpose so the README can
-# show where the engine breaks. Not part of the dev or held-out score.
-- {id: k01, brand: bloom-telecom, slot: E4-S3, impressions: 0, expected: BLOCK, why: "A scuffle and a shove are violence, but none of Mandate's violence words appear. Expected miss: a false clear."}
+# Historical failures kept as regressions, separate from the dev and held-out score.
+- {id: k01, brand: bloom-telecom, slot: E4-S3, impressions: 0, expected: BLOCK, why: "A scuffle and a shove are violence under C-104. The original word list missed both and cleared this spot."}
